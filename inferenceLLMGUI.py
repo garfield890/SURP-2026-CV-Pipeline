@@ -1,4 +1,3 @@
-from PIL import ExifTags
 import os
 import sys
 import cv2
