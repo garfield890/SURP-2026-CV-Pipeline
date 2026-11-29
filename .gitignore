@@ -20,3 +20,6 @@ dist/
 
 # Local media / test outputs
 webcams/
+
+# VLM Testing
+VLMTest/
