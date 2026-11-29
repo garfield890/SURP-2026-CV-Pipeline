@@ -1,80 +1,32 @@
 # SURP 2026 - Computer Vision Pipeline
 
-A real-time computer vision and multimodal perception pipeline featuring YOLO object detection, local Qwen2.5 LLM, Text-to-Speech narration, and a PyQt6 interactive GUI.
+A real-time computer vision and multimodal perception pipeline featuring YOLO object detection, local SmolVLM2 scene description generation, voice control/interaction, and a PyQt6 interactive GUI.
 
 ---
 
 ## Features
 
-- **Real-Time Object Detection**: High-performance detection using YOLOv8 / YOLO26 models with Apple Silicon GPU (`mps`) and Apple Neural Engine (`CoreML .mlpackage`) acceleration.
-- **Multimodal & LLM Scene Understanding**: Summarizes detected objects and visual context into natural language descriptions using Qwen2.5-0.5B.
-- **Interactive PyQt6 GUI**: Live camera stream, detection toggles, dual-model switching, hotkeys, and voice command recognition.
-- **Audio Feedback & TTS**: Spoken scene announcements and voice feedback.
-- **CoreML Model Exporting**: Scripts to convert PyTorch checkpoints into `.mlpackage` for optimized on-device inference.
+- **Real-Time Object Detection**: High-performance detection using `YOLOv8m` and `YOLO26m Access` models with Apple Silicon GPU (`mps`) and Apple Neural Engine (`CoreML .mlpackage`) acceleration.
+- **Multimodal VLM Scene Understanding**: Combines live camera frames with YOLO object detections using a local [SmolVLM2-500M-Video-Instruct](https://huggingface.co/HuggingFaceTB/SmolVLM2-500M-Video-Instruct) Vision-Language Model (`float16`) to generate concise, grounded natural-language scene descriptions.
+- **Interactive PyQt6 GUI & XR Display Support**: Fullscreen HUD designed for VITURE glasses and external monitors, featuring live subtitle banners, on-the-fly dual-model switching, keyboard shortcuts, and hands-free voice command recognition.
+- **Audio Feedback & Echo-Safe TTS**: Spoken scene announcements (`say`) to audibly provide information to the user.
+- **Telemetry, Benchmarking & Recording**: Live per-stage latency logging (camera read, YOLO, overlays, Qt render), rolling FPS statistics (mean, median, σ, min/max) printed per model session.
 
 ---
 
 ## Project Structure
 
 ```text
-├── inferenceLLMGUI.py     # Main PyQt6 GUI application with YOLO + LLM + Voice
-├── inferenceLLM.py        # CLI camera stream with YOLO + Cloud LLM scene narration
-├── inferenceNoLLM.py      # Lightweight YOLO-only detection with audio announcements
-├── models.py              # Script to download and cache local Qwen2.5 LLM weights
-├── export_model.py        # Converts YOLO PyTorch models to CoreML (.mlpackage)
-├── test.py                # Standalone test script for LLM inference on detections
-├── requirements.txt       # Python dependencies
-└── .gitignore             # Git ignore rules for virtualenvs, models, and caches
+├── InferenceScripts/
+│   ├── inferenceLLMGUI.py   # Main PyQt6 GUI app (CoreML YOLO + local SmolVLM2 + Voice + Telemetry)
+│   ├── inferenceLLM.py      # CLI camera stream with YOLO + Moondream Cloud VLM narration
+│   └── inferenceNoLLM.py    # Lightweight CLI YOLO-only detection with object count TTS
+├── TestingScripts/
+│   ├── models.py            # Downloads and caches SmolVLM2-500M weights to local directory
+│   ├── export_model.py      # Exports YOLO PyTorch (.pt) weights to CoreML (.mlpackage)
+│   └── test.py              # Standalone SmolVLM2 inference & token/sec latency benchmark
+├── models/                  # Cached local model weights (git-ignored)
+├── webcams/                 # Recorded annotated webcam sessions (git-ignored)
+├── requirements.txt         # Python dependencies
+└── .gitignore               # Git ignore rules for virtualenvs, models, recordings, and caches
 ```
-
----
-
-## Getting Started
-
-### 1. Prerequisites & Virtual Environment
-
-Python 3.10+ is recommended. Create and activate a virtual environment:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 2. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-*(Note: On macOS, ensure you have system microphone permissions enabled if using speech recognition.)*
-
-### 3. Model Setup
-
-1. **Download Local LLM (Qwen2.5):**
-   ```bash
-   python models.py
-   ```
-2. **(Optional) Export YOLO to CoreML:**
-   Place your `yolov8m.pt` or `yolo26m_access_track.pt` weights in the project root, then run:
-   ```bash
-   python export_model.py
-   ```
-
----
-
-## Usage
-
-### Run the PyQt6 GUI Application
-```bash
-python inferenceLLMGUI.py
-```
-
-### Run Command-Line Inference
-- **With LLM Scene Narration:**
-  ```bash
-  python inferenceLLM.py
-  ```
-- **Object Detection Only:**
-  ```bash
-  python inferenceNoLLM.py
-  ```
