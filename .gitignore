@@ -22,4 +22,4 @@ dist/
 webcams/
 
 # VLM Testing
-VLMTest/
+VLMTest/datasets
